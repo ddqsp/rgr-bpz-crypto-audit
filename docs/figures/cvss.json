@@ -1,0 +1,42 @@
+[
+  {
+    "id": "V1",
+    "name": "Слабке хешування паролів (MD5 без солі)",
+    "cwe": "CWE-916",
+    "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "score": 5.9,
+    "severity": "Medium"
+  },
+  {
+    "id": "V2",
+    "name": "Жорстко закодований секрет JWT",
+    "cwe": "CWE-798",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+    "score": 9.1,
+    "severity": "Critical"
+  },
+  {
+    "id": "V3",
+    "name": "AES-128-ECB без IV та цілісності",
+    "cwe": "CWE-327",
+    "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:L/I:H/A:N",
+    "score": 5.9,
+    "severity": "Medium"
+  },
+  {
+    "id": "V4",
+    "name": "Передбачуваний токен скидання пароля",
+    "cwe": "CWE-330",
+    "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+    "score": 7.4,
+    "severity": "High"
+  },
+  {
+    "id": "V5",
+    "name": "Відсутня перевірка підпису JWT",
+    "cwe": "CWE-347",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+    "score": 9.1,
+    "severity": "Critical"
+  }
+]
