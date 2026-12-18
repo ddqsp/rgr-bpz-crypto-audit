@@ -1,0 +1,59 @@
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install security tools
+        run: |
+          pip install semgrep
+          curl -sSL -o /tmp/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
+
+      - name: Prepare report directory
+        run: mkdir -p security/reports/ci
+
+      - name: SAST (Semgrep)
+        run: semgrep --config security/semgrep-rules/insecure_crypto.yml src --metrics=off --json --output security/reports/ci/semgrep.json
+        continue-on-error: true
+
+      - name: SCA (npm audit, runtime deps)
+        run: npm audit --omit=dev --json > security/reports/ci/npm-audit.json || true
+
+      - name: Secrets (gitleaks)
+        run: gitleaks detect --no-git --source src --config security/gitleaks.toml --report-path security/reports/ci/gitleaks.json || true
+
+      - name: Run regression tests
+        run: npm test
+
+      - name: Security gate
+        run: REPORT_DIR=security/reports/ci node security/gate.js
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: security/reports/ci/
