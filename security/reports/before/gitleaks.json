@@ -1,0 +1,42 @@
+[
+ {
+  "Description": "Жорстко закодований криптографічний секрет/ключ застосунку",
+  "StartLine": 5,
+  "EndLine": 5,
+  "StartColumn": 4,
+  "EndColumn": 31,
+  "Match": "JWT_SECRET: 'dev-secret-123'",
+  "Secret": "JWT_SECRET",
+  "File": "src/crypto/secrets.js",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 2.9219282,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "RuleID": "hardcoded-app-crypto-secret",
+  "Fingerprint": "src/crypto/secrets.js:hardcoded-app-crypto-secret:5"
+ },
+ {
+  "Description": "Жорстко закодований криптографічний секрет/ключ застосунку",
+  "StartLine": 7,
+  "EndLine": 7,
+  "StartColumn": 4,
+  "EndColumn": 42,
+  "Match": "AES_KEY: Buffer.from('0123456789abcdef'",
+  "Secret": "AES_KEY",
+  "File": "src/crypto/secrets.js",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 2.5216405,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "RuleID": "hardcoded-app-crypto-secret",
+  "Fingerprint": "src/crypto/secrets.js:hardcoded-app-crypto-secret:7"
+ }
+]

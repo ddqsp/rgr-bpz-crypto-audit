@@ -1,0 +1,121 @@
+FAIL test/security.regression.test.js
+  V1 - хешування паролів (CWE-916/759)
+    ✕ геш не є MD5 і має сіль (однакові паролі → різні геші) (24 ms)
+    ✓ штатний вхід після реєстрації працює (5 ms)
+  V2 - жорстко закодований секрет JWT (CWE-798/321)
+    ✕ токен, підписаний старим секретом із коду, відхиляється (4 ms)
+  V3 - режим шифрування та цілісність (CWE-327/329)
+    ✕ однакові блоки відкритого тексту → РІЗНІ блоки шифротексту (6 ms)
+    ✓ розшифрування повертає вихідний текст (штатна поведінка) (9 ms)
+  V4 - токен скидання пароля (CWE-330/338)
+    ✕ токен має криптографічну стійкість (>=256 біт, непередбачуваний) (9 ms)
+    ✕ перебір за часовим вікном Date.now не відновлює токен (3 ms)
+  V5 - перевірка підпису JWT (CWE-347)
+    ✕ токен із недійсним підписом відхиляється (2 ms)
+    ✓ дійсний токен із /api/login приймається (штатна поведінка) (4 ms)
+
+  ● V1 - хешування паролів (CWE-916/759) › геш не є MD5 і має сіль (однакові паролі → різні геші)
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "461ace98e56cf8484fbd38451adde053"
+
+      17 |     const h2 = db.users.get('u2').passwordHash;
+      18 |     const md5 = crypto.createHash('md5').update('SamePass123').digest('hex');
+    > 19 |     expect(h1).not.toBe(md5);
+         |                    ^
+      20 |     expect(h1).not.toBe(h2);
+      21 |   });
+      22 |
+
+      at Object.toBe (test/security.regression.test.js:19:20)
+
+  ● V2 - жорстко закодований секрет JWT (CWE-798/321) › токен, підписаний старим секретом із коду, відхиляється
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not 200
+
+      32 |     const forged = jwt.sign({ sub: 'attacker', role: 'admin' }, 'dev-secret-123', { expiresIn: '1h' });
+      33 |     const res = await request(app).get('/api/admin').set('Authorization', `Bearer ${forged}`);
+    > 34 |     expect(res.status).not.toBe(200);
+         |                            ^
+      35 |   });
+      36 | });
+      37 |
+
+      at Object.toBe (test/security.regression.test.js:34:28)
+
+  ● V3 - режим шифрування та цілісність (CWE-327/329) › однакові блоки відкритого тексту → РІЗНІ блоки шифротексту
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 4
+    Received: 2
+
+      47 |     const blocks = hex.match(/.{1,32}/g) || [];
+      48 |     const uniq = new Set(blocks);
+    > 49 |     expect(uniq.size).toBe(blocks.length);
+         |                       ^
+      50 |   });
+      51 |
+      52 |   test('розшифрування повертає вихідний текст (штатна поведінка)', async () => {
+
+      at Object.toBe (test/security.regression.test.js:49:23)
+
+  ● V4 - токен скидання пароля (CWE-330/338) › токен має криптографічну стійкість (>=256 біт, непередбачуваний)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^[0-9a-f]{64}$/
+    Received string:  "hp7gn2hjal"
+
+      64 |     const res = await request(app).post('/api/password-reset/request').send({ username: 'alice' });
+      65 |     const token = res.body.devToken;
+    > 66 |     expect(token).toMatch(/^[0-9a-f]{64}$/);
+         |                   ^
+      67 |   });
+      68 |
+      69 |   test('перебір за часовим вікном Date.now не відновлює токен', async () => {
+
+      at Object.toMatch (test/security.regression.test.js:66:19)
+
+  ● V4 - токен скидання пароля (CWE-330/338) › перебір за часовим вікном Date.now не відновлює токен
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      78 |       }
+      79 |     }
+    > 80 |     expect(found).toBe(false);
+         |                   ^
+      81 |   });
+      82 | });
+      83 |
+
+      at Object.toBe (test/security.regression.test.js:80:19)
+
+  ● V5 - перевірка підпису JWT (CWE-347) › токен із недійсним підписом відхиляється
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 200
+
+      88 |     const forged = `${header}.${payload}.not-a-real-signature`;
+      89 |     const res = await request(app).get('/api/me').set('Authorization', `Bearer ${forged}`);
+    > 90 |     expect(res.status).toBe(401);
+         |                        ^
+      91 |   });
+      92 |
+      93 |   test('дійсний токен із /api/login приймається (штатна поведінка)', async () => {
+
+      at Object.toBe (test/security.regression.test.js:90:24)
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 3 passed, 9 total
+Snapshots:   0 total
+Time:        0.448 s, estimated 2 s
+Ran all test suites.
