@@ -1,0 +1,74 @@
+rules:
+  - id: weak-password-hash-md5-sha1
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Використано криптографічно слабкий геш (MD5/SHA-1) для паролів. Такі геші
+      підбираються офлайн мільярдами спроб за секунду. Застосуйте стійку функцію
+      з сіллю та фактором складності (bcrypt/scrypt/Argon2). CWE-916, CWE-327.
+    metadata:
+      cwe: "CWE-916: Use of Password Hash With Insufficient Computational Effort"
+      owasp: "A02:2021 Cryptographic Failures"
+      vuln-id: V1
+    patterns:
+      - pattern-either:
+          - pattern: crypto.createHash("md5")
+          - pattern: crypto.createHash("sha1")
+
+  - id: insecure-ecb-block-mode
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Використано режим шифрування ECB. ECB шифрує однакові блоки відкритого
+      тексту в однакові блоки шифротексту, розкриваючи структуру даних, і не
+      забезпечує цілісності. Застосуйте автентифіковане шифрування (AES-GCM) з
+      випадковим IV. CWE-327, CWE-329.
+    metadata:
+      cwe: "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      owasp: "A02:2021 Cryptographic Failures"
+      vuln-id: V3
+    patterns:
+      - pattern-regex: create(Cipher|Decipher)iv\(\s*['"]aes-\d+-ecb['"]
+
+  - id: hardcoded-crypto-secret
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Криптографічний секрет/ключ жорстко закодовано у вихідному коді. У
+      публічному репозиторії це означає повне розкриття ключового матеріалу.
+      Зберігайте секрети поза кодом (змінні середовища, сховище секретів).
+      CWE-798, CWE-321.
+    metadata:
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      owasp: "A02:2021 Cryptographic Failures"
+      vuln-id: V2
+    patterns:
+      - pattern-regex: (JWT_SECRET|AES_KEY|SECRET|API_?KEY|PASSWORD)\s*[:=]\s*(Buffer\.from\()?['"][^'"]{4,}['"]
+
+  - id: weak-prng-for-security-token
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Math.random() застосовано для формування значення, пов'язаного з безпекою
+      (токен скидання пароля). Math.random() не є криптографічним ГПВЧ і
+      передбачуваний. Використовуйте crypto.randomBytes(). CWE-338, CWE-330.
+    metadata:
+      cwe: "CWE-338: Use of Cryptographically Weak PRNG"
+      owasp: "A02:2021 Cryptographic Failures"
+      vuln-id: V4
+    patterns:
+      - pattern: Math.random()
+
+  - id: jwt-decode-without-verify
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      jwt.decode() повертає корисне навантаження БЕЗ перевірки підпису. Токен із
+      підробленими claim'ами буде прийнято. Для автентифікації застосовуйте
+      jwt.verify() з явним переліком алгоритмів. CWE-347.
+    metadata:
+      cwe: "CWE-347: Improper Verification of Cryptographic Signature"
+      owasp: "A02:2021 Cryptographic Failures"
+      vuln-id: V5
+    patterns:
+      - pattern: jwt.decode(...)
