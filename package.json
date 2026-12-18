@@ -1,0 +1,24 @@
+{
+  "name": "rgr-bpz-crypto-audit",
+  "version": "1.0.0",
+  "description": "Навчальний вразливий застосунок для РГР з дисципліни «Безпека програмного забезпечення» (варіант 13 - криптографічні недоліки). Дані синтетичні, запуск лише на 127.0.0.1.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "jest --runInBand",
+    "sast": "semgrep --config security/semgrep-rules/insecure_crypto.yml --config p/javascript src --json --output security/reports/after/semgrep.json",
+    "sca": "npm audit --json > security/reports/after/npm-audit.json || true",
+    "secrets": "gitleaks detect --source . --report-path security/reports/after/gitleaks.json --no-git || true",
+    "gate": "node security/gate.js"
+  },
+  "author": "Панкова Дарія Вікторівна, ІП-33",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^6.3.4"
+  }
+}
