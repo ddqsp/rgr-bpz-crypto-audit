@@ -1,0 +1,16 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "hardcoded-app-crypto-secret"
+description = "Жорстко закодований криптографічний секрет/ключ застосунку"
+regex = '''(?i)(jwt_secret|aes_key|api_?key|app_?secret|secret_?key)\s*[:=]\s*(Buffer\.from\(\s*)?['"][^'"]{6,}['"]'''
+keywords = ["jwt_secret", "aes_key", "apikey", "api_key", "app_secret", "secret_key"]
+
+[allowlist]
+description = "Виключення: залежності, звіти, приклади конфігурації"
+paths = [
+  '''node_modules/.*''',
+  '''security/reports/.*''',
+  '''\.env\.example''',
+]
